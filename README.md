@@ -3,7 +3,7 @@
 > A comprehensive vehicle rental management system with user authentication, vehicle management, and booking capabilities.
 
 **Live Server:** https://easyrent-server.vercel.app/  
-**Version:** 1.0.0
+**Version:** 1.1.0
 
 ---
 
@@ -538,7 +538,18 @@ GET /api/v1/vehicles
 
 **Access:** Public (No authentication required)
 
-**Query Parameters:** None
+**Query Parameters:**
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| search | string | No | Case-insensitive match on vehicle name or registration number |
+| type | string | No | Filter by vehicle type (e.g. 'sedan', 'suv', 'truck') |
+| availability_status | string | No | Filter by status ('available' or 'unavailable') |
+| min_price | number | No | Minimum daily rent price |
+| max_price | number | No | Maximum daily rent price |
+| sort | string | No | 'price_asc', 'price_desc' or 'newest' (default: 'newest') |
+| page | number | No | Page number, starting at 1 (default: 1) |
+| limit | number | No | Results per page, 1–100 (default: 20) |
 
 **Success Response (200 OK):**
 
@@ -563,7 +574,13 @@ GET /api/v1/vehicles
       "daily_rent_price": 45,
       "availability_status": "available"
     }
-  ]
+  ],
+  "meta": {
+    "total": 2,
+    "page": 1,
+    "limit": 20,
+    "totalPages": 1
+  }
 }
 ```
 
@@ -573,7 +590,13 @@ GET /api/v1/vehicles
 {
   "success": true,
   "message": "No Vehicles found",
-  "data": []
+  "data": [],
+  "meta": {
+    "total": 0,
+    "page": 1,
+    "limit": 20,
+    "totalPages": 0
+  }
 }
 ```
 
