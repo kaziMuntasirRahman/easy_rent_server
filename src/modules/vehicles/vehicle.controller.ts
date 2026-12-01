@@ -33,18 +33,65 @@ const addVehicle = async (req: Request, res: Response) => {
   }
 };
 
+const toNumber = (value: unknown): number | undefined => {
+  if (typeof value !== "string") return undefined;
+  const num = Number(value);
+  return Number.isFinite(num) ? num : undefined;
+};
+
 const getAllVehicles = async (req: Request, res: Response) => {
   try {
-    const result = await vehicleServices.getAllVehicles();
+    const {
+      search,
+      type,
+      availability_status,
+      min_price,
+      max_price,
+      sort,
+      page,
+      limit,
+    } = req.query;
+
+    const validSorts = ["price_asc", "price_desc", "newest"];
+    const sortValue =
+      typeof sort === "string" && validSorts.includes(sort)
+        ? (sort as "price_asc" | "price_desc" | "newest")
+        : "newest";
+
+    const result = await vehicleServices.getAllVehicles({
+      search: typeof search === "string" ? search : undefined,
+      type: typeof type === "string" ? type : undefined,
+      availability_status:
+        typeof availability_status === "string"
+          ? availability_status
+          : undefined,
+      min_price: toNumber(min_price),
+      max_price: toNumber(max_price),
+      sort: sortValue,
+      page: toNumber(page),
+      limit: toNumber(limit),
+    });
+
+    const meta = {
+      total: result.total,
+      page: result.page,
+      limit: result.limit,
+      totalPages: Math.ceil(result.total / result.limit),
+    };
+
     if (result.rowCount === 0) {
-      return res
-        .status(200)
-        .json({ success: true, message: "No Vehicles found", data: [] });
+      return res.status(200).json({
+        success: true,
+        message: "No Vehicles found",
+        data: [],
+        meta,
+      });
     }
     res.status(200).json({
       success: true,
       message: "Vehicles retrieved successfully",
       data: result.rows,
+      meta,
     });
   } catch (err: any) {
     return res.status(500).json({ success: false, message: err.message });
