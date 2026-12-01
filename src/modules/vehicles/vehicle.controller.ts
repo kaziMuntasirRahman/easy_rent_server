@@ -1,5 +1,8 @@
 import { Request, Response } from "express";
-import { vehicleServices } from "./vehicle.service";
+import {
+  vehicleServices,
+  type VehicleListFilters,
+} from "./vehicle.service";
 
 const addVehicle = async (req: Request, res: Response) => {
   try {
@@ -58,19 +61,23 @@ const getAllVehicles = async (req: Request, res: Response) => {
         ? (sort as "price_asc" | "price_desc" | "newest")
         : "newest";
 
-    const result = await vehicleServices.getAllVehicles({
-      search: typeof search === "string" ? search : undefined,
-      type: typeof type === "string" ? type : undefined,
-      availability_status:
-        typeof availability_status === "string"
-          ? availability_status
-          : undefined,
-      min_price: toNumber(min_price),
-      max_price: toNumber(max_price),
-      sort: sortValue,
-      page: toNumber(page),
-      limit: toNumber(limit),
-    });
+    // Build the filter object with only the query params actually given,
+    // because the project uses exactOptionalPropertyTypes.
+    const filters: VehicleListFilters = { sort: sortValue };
+    if (typeof search === "string" && search) filters.search = search;
+    if (typeof type === "string" && type) filters.type = type;
+    if (typeof availability_status === "string" && availability_status)
+      filters.availability_status = availability_status;
+    const minPrice = toNumber(min_price);
+    if (minPrice !== undefined) filters.min_price = minPrice;
+    const maxPrice = toNumber(max_price);
+    if (maxPrice !== undefined) filters.max_price = maxPrice;
+    const pageNum = toNumber(page);
+    if (pageNum !== undefined) filters.page = pageNum;
+    const limitNum = toNumber(limit);
+    if (limitNum !== undefined) filters.limit = limitNum;
+
+    const result = await vehicleServices.getAllVehicles(filters);
 
     const meta = {
       total: result.total,
