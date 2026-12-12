@@ -111,8 +111,8 @@ const getVehicleById = async (req: Request, res: Response) => {
 
     const result = await vehicleServices.getVehicleById(vehicleId);
     if (result.rowCount === 0) {
-      return res.status(200).json({
-        success: true,
+      return res.status(404).json({
+        success: false,
         message: `Vehicle bearing id ${vehicleId} doesn't exist.`,
       });
     }
@@ -139,8 +139,8 @@ const updateVehicle = async (req: Request, res: Response) => {
     } = req.body;
 
     const isVehicleExist = await vehicleServices.getVehicleById(vehicleId);
-    if (!isVehicleExist) {
-      return res.status(400).json({
+    if (isVehicleExist.rowCount === 0) {
+      return res.status(404).json({
         success: false,
         message: `Vehicle, bearing id ${vehicleId} doesn't exist.`,
       });
@@ -148,7 +148,7 @@ const updateVehicle = async (req: Request, res: Response) => {
 
     const existedVehicle = isVehicleExist.rows[0];
 
-    const updatedVehicleName = vehicle_name ?? existedVehicle.name;
+    const updatedVehicleName = vehicle_name ?? existedVehicle.vehicle_name;
     const updatedVehicleType = type ?? existedVehicle.type;
     const updatedVehicleRegistrationNumber =
       registration_number ?? existedVehicle.registration_number;
@@ -186,14 +186,12 @@ const deleteVehicle = async (req: Request, res: Response) => {
     const vehicleId = Number(req.params.vehicleId);
 
     const result = await vehicleServices.deleteVehicle(vehicleId);
-    console.log("point F");
 
     if (result.rowCount === 0) {
       return res
         .status(500)
         .json({ success: false, message: "Failed to delete" });
     }
-    console.log("point G");
 
     return res
       .status(200)
