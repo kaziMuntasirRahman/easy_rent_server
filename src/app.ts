@@ -25,11 +25,28 @@ app.use("/api/v1/users", logger, usersRoutes);
 app.use("/api/v1/vehicles", logger, vehicleRoutes);
 
 // bookings routes
-app.use("/api/v1/bookings", logger, bookingRoute)
+app.use("/api/v1/bookings", logger, bookingRoute);
 
 // base route
 app.get("/", logger, (req: Request, res: Response) => {
   res.send("Hello from Easy_Rent Server...!!!");
+});
+
+// health check, for uptime monitors and deployment probes
+app.get("/health", (req: Request, res: Response) => {
+  res.status(200).json({
+    success: true,
+    status: "ok",
+    timestamp: new Date().toISOString(),
+  });
+});
+
+// unknown routes get a JSON 404 instead of Express's default HTML page
+app.use((req: Request, res: Response) => {
+  res.status(404).json({
+    success: false,
+    message: `Route ${req.method} ${req.originalUrl} not found`,
+  });
 });
 
 export default app;
