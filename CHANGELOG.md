@@ -2,6 +2,27 @@
 
 All notable changes to the Easy Rent server will be documented in this file.
 
+## [1.2.0] - 2026-12-12
+
+### Added
+
+- `GET /health` endpoint returning `{ success, status: "ok", timestamp }`
+  for uptime monitors and deployment probes.
+- JSON `404` response for unknown routes, naming the method and path,
+  instead of Express's default HTML error page.
+
+### Fixed
+
+- `GET /api/v1/vehicles/:vehicleId` now returns `404` with
+  `success: false` when the vehicle does not exist (it previously
+  returned `200` with `success: true`).
+- Updating a vehicle that does not exist now returns `404` instead of
+  crashing: the existence check tested the query result object (always
+  truthy) instead of its `rowCount`.
+- Partial vehicle updates now keep the existing `vehicle_name`; the
+  fallback read a non-existent `name` field, which would have wiped it.
+- Removed leftover debug `console.log` lines from vehicle deletion.
+
 ## [1.1.0] - 2026-12-01
 
 ### Added
