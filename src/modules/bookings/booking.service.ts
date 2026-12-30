@@ -134,16 +134,20 @@ const updateBooking = async (
 
   const result = await pool.query(
     `
+    UPDATE bookings SET status=$1 WHERE id=$2 RETURNING *
+    `,
+    [status, bookingId]
+  );
+
+  await pool.query(
+    `
     UPDATE vehicles SET availability_status='available' WHERE id=$1
     `,
     [existingBooking.rows[0].vehicle_id]
   );
 
-
-
   const data = {
     ...result.rows[0],
-    status,
     rent_start_date: rent_start_date.toISOString().slice(0, 10),
     rent_end_date: rent_end_date.toISOString().slice(0, 10),
   };
