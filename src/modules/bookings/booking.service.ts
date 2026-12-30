@@ -21,6 +21,15 @@ const createBooking = async (
 
   const start = new Date(rent_start_date);
   const end = new Date(rent_end_date);
+
+  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
+    throw new Error("Invalid rent start or end date.");
+  }
+
+  if (end.getTime() <= start.getTime()) {
+    throw new Error("Rent end date must be after the rent start date.");
+  }
+
   const days = (end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24);
 
   const result = await pool.query(
