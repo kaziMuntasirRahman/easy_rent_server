@@ -35,7 +35,9 @@ const getAllBookings = async (req: Request, res: Response) => {
     const result = await bookingService.getAllBookings(role, id);
 
     if (result.rowCount === 0) {
-      res.status(200).json({ success: true, message: "No booking found" });
+      return res
+        .status(200)
+        .json({ success: true, message: "No booking found", data: [] });
     }
 
     res.status(200).json({
