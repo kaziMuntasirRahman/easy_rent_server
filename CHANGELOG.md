@@ -2,6 +2,23 @@
 
 All notable changes to the Easy Rent server will be documented in this file.
 
+## [1.3.0] - 2026-12-30
+
+### Fixed
+
+- `GET /api/v1/bookings` no longer sends two responses when there are no
+  bookings; it now returns once with `data: []`.
+- `PUT /api/v1/bookings/:bookingId` now actually saves the new booking
+  status (`cancelled` / `returned`) in the bookings table and returns the
+  updated booking. Before, only the vehicle was freed and the booking
+  stayed `active`.
+
+### Added
+
+- Booking date validation on `POST /api/v1/bookings`: invalid dates are
+  rejected, and the rent end date must be after the start date, so a
+  booking can no longer be created with a zero or negative total price.
+
 ## [1.2.0] - 2026-12-12
 
 ### Added
